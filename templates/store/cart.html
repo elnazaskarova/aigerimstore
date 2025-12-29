@@ -1,0 +1,57 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<div class="card bg-dark text-white border-0 shadow-lg p-4">
+    <h2 class="mb-4">🛒 Your Shopping Cart</h2>
+
+    {% if items %}
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle">
+            <thead class="text-muted">
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" class="rounded me-3"
+                                style="width: 40px; height: 40px; object-fit: cover;">
+                            {% endif %}
+                            <span>{{ item.product.name }}</span>
+                        </div>
+                    </td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.product.price }}</td>
+                    <td class="text-end fw-bold text-success">${{ item.total_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="border-top border-secondary mt-4 pt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Estimated Total:</h3>
+            <h2 class="text-success fw-bold">${{ total_price }}</h2>
+        </div>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+            <a href="{% url 'product_list' %}" class="btn btn-outline-light px-4">Continue Shopping</a>
+            <button class="btn btn-primary px-5 fw-bold text-white">Checkout</button>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="display-1 text-muted mb-3">🛒</div>
+        <p class="fs-5 text-muted">Your cart is currently empty.</p>
+        <a href="{% url 'product_list' %}" class="btn btn-primary mt-3 text-white">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

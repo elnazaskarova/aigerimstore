@@ -1,0 +1,140 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<style>
+    .card {
+        transition: transform 0.2s;
+        border-radius: 0;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .pagination .page-link {
+        color: #0d6efd;
+        border: 1px solid #dee2e6;
+    }
+
+    .pagination .active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    .sidebar-link {
+        text-decoration: none;
+        color: #212529;
+        display: block;
+        padding: 5px 0;
+    }
+
+    .sidebar-link:hover {
+        color: #0d6efd;
+    }
+
+    .sidebar-link.active {
+        font-weight: bold;
+        color: #0d6efd;
+    }
+</style>
+
+<div class="container-fluid bg-white text-dark py-4 min-vh-100">
+    <div class="row">
+        <div class="col-md-3 border-end">
+            <h2 class="fw-bold mb-4">Store</h2>
+            <div class="mb-5">
+                <a href="{% url 'product_list' %}"
+                    class="sidebar-link {% if not request.GET.category %}active{% endif %}">New Arrivals</a>
+                {% for cat in categories %}
+                <a href="?category={{ cat.id }}"
+                    class="sidebar-link {% if request.GET.category == cat.id|stringformat:'i' %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <form action="{% url 'product_list' %}" method="get" class="mb-4 pe-3">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="search" class="form-control border-secondary" placeholder="Search..."
+                        value="{{ request.GET.search }}">
+                    <button class="btn btn-outline-primary" type="submit">🔍</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-9 ps-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold">Our Collection</h4>
+                <span class="text-muted small">{{ products.paginator.count }} items found</span>
+            </div>
+
+            <div class="row">
+                {% for product in products %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-0">
+                        <div class="position-relative">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top rounded-0" alt="{{ product.name }}"
+                                style="height: 350px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                style="height: 350px;">
+                                <span class="text-muted">No Image</span>
+                            </div>
+                            {% endif %}
+
+                            <a href="{% url 'toggle_favorite' product.id %}"
+                                class="btn btn-sm btn-white position-absolute top-0 end-0 m-2 rounded-circle shadow-sm">
+                                ❤️
+                            </a>
+                        </div>
+
+                        <div class="card-body px-0">
+                            <h6 class="card-title fw-bold mb-1 text-primary">{{ product.name }}</h6>
+                            <p class="mb-1 fw-bold fs-5">{{ product.price }} RUB</p>
+                            <p class="card-text text-muted small">{{ product.description|truncatewords:7 }}</p>
+
+                            <a href="{% url 'add_to_cart' product.id %}"
+                                class="btn btn-outline-success btn-sm w-100 mt-2">
+                                Add to Cart
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <h3 class="text-muted">No products found.</h3>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if products.has_other_pages %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link"
+                            href="?page={{ products.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Previous</a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in products.paginator.page_range %}
+                    <li class="page-item {% if products.number == num %}active{% endif %}">
+                        <a class="page-link"
+                            href="?page={{ num }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">{{
+                            num }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if products.has_next %}
+                    <li class="page-item"><a class="page-link"
+                            href="?page={{ products.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
